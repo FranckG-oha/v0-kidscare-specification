@@ -1,11 +1,106 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
 import { AppHeader } from '@/components/app-header'
-import { authorizedContacts } from '@/lib/mock-data'
-import { cn } from '@/lib/utils'
-import { UserPlus, QrCode, MoreVertical, Shield } from 'lucide-react'
+import { currentParent, children } from '@/lib/mock-data'
+import { 
+  CreditCard, 
+  Shield, 
+  User, 
+  Lock, 
+  Settings, 
+  HelpCircle, 
+  ChevronRight,
+  Bell,
+  LogOut,
+  Languages
+} from 'lucide-react'
+
+const accountSections = [
+  {
+    title: 'Family',
+    items: [
+      {
+        href: '/account/profile',
+        icon: User,
+        label: 'My Profile',
+        description: 'Name, photo, contact info',
+      },
+      {
+        href: '/account/children',
+        icon: User,
+        label: 'My Children',
+        description: 'Manage linked children',
+        badge: children.length.toString(),
+      },
+    ],
+  },
+  {
+    title: 'Payments',
+    items: [
+      {
+        href: '/account/payments',
+        icon: CreditCard,
+        label: 'Payments Hub',
+        description: 'Invoices and payment history',
+        alert: true,
+      },
+    ],
+  },
+  {
+    title: 'Safety',
+    items: [
+      {
+        href: '/account/security-pickup',
+        icon: Shield,
+        label: 'Security & Pickup',
+        description: 'Authorized persons & QR codes',
+      },
+      {
+        href: '/account/settings/security',
+        icon: Lock,
+        label: 'Account Security',
+        description: 'Password & biometric settings',
+      },
+    ],
+  },
+  {
+    title: 'Preferences',
+    items: [
+      {
+        href: '/account/settings/notifications',
+        icon: Bell,
+        label: 'Notifications',
+        description: 'Manage alert preferences',
+      },
+      {
+        href: '/account/settings/language',
+        icon: Languages,
+        label: 'Language',
+        description: 'English (US)',
+      },
+      {
+        href: '/account/settings',
+        icon: Settings,
+        label: 'App Settings',
+        description: 'Theme, data usage',
+      },
+    ],
+  },
+  {
+    title: 'Support',
+    items: [
+      {
+        href: '/account/help',
+        icon: HelpCircle,
+        label: 'Help & Support',
+        description: 'FAQ and contact support',
+      },
+    ],
+  },
+]
 
 export default function AccountPage() {
   return (
@@ -13,100 +108,106 @@ export default function AccountPage() {
       <AppHeader />
 
       <main className="px-5 pb-6">
-        {/* Title */}
-        <section className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Security & Pickup
-          </h1>
-          <p className="text-muted-foreground">
-            Manage the trusted individuals authorized to pick up your children.
-          </p>
-        </section>
-
-        {/* Add New Contact */}
-        <section className="mb-8">
-          <div className="bg-card rounded-2xl p-5 shadow-sm flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-foreground mb-1">Add New Contact</h3>
-              <p className="text-sm text-muted-foreground">
-                Authorize a new family member or caregiver
+        {/* Profile Header */}
+        <section className="mb-8 animate-slide-up">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <div className="w-20 h-20 rounded-full overflow-hidden bg-primary/10 ring-4 ring-primary/20">
+                <Image
+                  src={currentParent.avatar}
+                  alt={currentParent.name}
+                  width={80}
+                  height={80}
+                  className="object-cover w-full h-full"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement
+                    target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentParent.name}`
+                  }}
+                />
+              </div>
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-success rounded-full flex items-center justify-center ring-2 ring-white">
+                <span className="text-white text-xs">✓</span>
+              </div>
+            </div>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold text-foreground">
+                {currentParent.name}
+              </h1>
+              <p className="text-muted-foreground text-sm">
+                {currentParent.email}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Parent of {children.map(c => c.name).join(' & ')}
               </p>
             </div>
-            <button className="bg-primary text-primary-foreground px-4 py-2.5 rounded-full font-medium text-sm flex items-center gap-2 hover:bg-primary/90 transition-colors">
-              <UserPlus className="w-4 h-4" />
-              Add Person
-            </button>
           </div>
         </section>
 
-        {/* Active Authorizations */}
-        <section className="mb-8">
-          <h2 className="text-xl font-bold text-foreground mb-4">
-            Active Authorizations
-          </h2>
-          <div className="space-y-4">
-            {authorizedContacts.map((contact) => (
-              <div
-                key={contact.id}
-                className="bg-card rounded-2xl p-5 shadow-sm"
-              >
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-16 h-16 rounded-full overflow-hidden bg-muted flex-shrink-0">
-                    <Image
-                      src={contact.avatar}
-                      alt={contact.name}
-                      width={64}
-                      height={64}
-                      className="object-cover w-full h-full"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement
-                        target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${contact.name}`
+        {/* Account Sections */}
+        <div className="space-y-6">
+          {accountSections.map((section, sectionIndex) => (
+            <section 
+              key={section.title} 
+              className="animate-slide-up"
+              style={{ animationDelay: `${(sectionIndex + 1) * 0.05}s` }}
+            >
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+                {section.title}
+              </h2>
+              <div className="bg-card rounded-2xl shadow-sm overflow-hidden">
+                {section.items.map((item, itemIndex) => {
+                  const Icon = item.icon
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center gap-4 p-4 hover:bg-accent/50 active:bg-accent transition-colors card-hover"
+                      style={{
+                        borderBottom: itemIndex < section.items.length - 1 ? '1px solid var(--border)' : 'none'
                       }}
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-foreground text-lg">
-                      {contact.name}
-                    </h3>
-                    <span className="inline-block bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-medium mt-1">
-                      {contact.relationship}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button className="flex-1 bg-secondary text-foreground py-3 px-4 rounded-full font-medium text-sm flex items-center justify-center gap-2 hover:bg-accent transition-colors">
-                    <QrCode className="w-4 h-4 text-primary" />
-                    Show Code
-                  </button>
-                  <button className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-accent transition-colors">
-                    <MoreVertical className="w-5 h-5 text-muted-foreground" />
-                  </button>
-                </div>
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <Icon className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-foreground">
+                            {item.label}
+                          </p>
+                          {item.badge && (
+                            <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs font-semibold rounded-full">
+                              {item.badge}
+                            </span>
+                          )}
+                          {item.alert && (
+                            <span className="w-2 h-2 bg-destructive rounded-full animate-pulse-gentle" />
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {item.description}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    </Link>
+                  )
+                })}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
+        </div>
+
+        {/* Logout Button */}
+        <section className="mt-8 animate-slide-up" style={{ animationDelay: '0.35s' }}>
+          <button className="w-full flex items-center justify-center gap-2 p-4 bg-destructive/10 text-destructive rounded-2xl font-medium btn-press hover:bg-destructive/20 transition-colors">
+            <LogOut className="w-5 h-5" />
+            Sign Out
+          </button>
         </section>
 
-        {/* Security Protocols */}
-        <section>
-          <div className="bg-secondary/50 rounded-2xl p-5">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <Shield className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">
-                  Security Protocols
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Authorized persons must present their personal QR code upon arrival.
-                  IDs may still be requested for unfamiliar individuals to ensure the
-                  highest safety standards.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* App Version */}
+        <p className="text-center text-xs text-muted-foreground mt-6">
+          Digital Sanctuary v1.0.0
+        </p>
       </main>
     </AppShell>
   )
